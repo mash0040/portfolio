@@ -1,21 +1,25 @@
 name: Portfolio checks
+run-name: ${{ github.event_name }} · ${{ github.ref_name }} · ${{ github.sha }}
 
 on:
   pull_request:
   push:
-    branches: [main]
+    branches:
+      - main
+      - '[0-9]+-*'
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: portfolio-checks-${{ github.ref }}
+  group: portfolio-checks-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   regression:
-    name: Build, lint and regression
+    name: ${{ github.event_name == 'push' && 'Branch - ' || github.event_name == 'workflow_dispatch' && 'Manual - ' || '' }}Build, lint and regression
+    if: ${{ !github.event.deleted }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -41,7 +45,8 @@ jobs:
           if-no-files-found: ignore
 
   public-links:
-    name: Public links
+    name: ${{ github.event_name == 'push' && 'Branch - ' || github.event_name == 'workflow_dispatch' && 'Manual - ' || '' }}Public links
+    if: ${{ !github.event.deleted }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
